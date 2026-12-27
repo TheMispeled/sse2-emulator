@@ -1,15 +1,16 @@
-#include <iostream>
-#include <string>
+#include <stdio.h>
+#include "loader/loader.h"
 #include "core/core.h"
+#include "translator/translator.h"
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        std::cerr << "Usage: sse2_wrapper.exe <path_to_guest_exe>" << std::endl;
+        printf("Usage: %s <path_to_guest_exe>\n", argv[0]);
         return 1;
     }
 
-    std::string guest_path = argv[1];
-    std::cout << "Loading guest: " << guest_path << std::endl;
+    const char* guest_path = argv[1];
+    printf("[Main] Loading guest: %s\n", guest_path);
 
     SSE2Wrapper::CoreEngine engine;
     engine.run(guest_path);

@@ -8,11 +8,7 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Target Windows XP
-# Using MultiThreaded runtime to link against the older msvcrt.lib instead of the Universal CRT (UCRT)
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
-
 # Define Win32 APIs for XP and avoid modern C++ features that require UCRT
-# Correct flag for MSVC to use the legacy CRT
 add_definitions(-D_WIN32_WINNT=0x0501)
 add_definitions(-D_WIN32_WINNT_MS_VER=0x0501)
 add_definitions(-D_CRT_USE_MS_CRT)
@@ -37,8 +33,8 @@ set(SOURCES
 # Executable
 add_executable(sse2_wrapper ${SOURCES})
 
-# Use target_link_options to specify architecture and subsystem correctly_
-# This avoids the issue where /MACHINE:X86 and /SUBSYSTEM:CONSOLE are mashed together_
+# Set the subsystem and architecture for the executable_
+# We use target_link_options to ensure these flags reach the linker correctly.
 target_link_options(sse2_wrapper PRIVATE "/MACHINE:X86" "/SUBSYSTEM:CONSOLE")
 
 # Add a test runner executable
@@ -47,6 +43,11 @@ add_library(sse2_core_lib STATIC src/core/core.cpp src/loader/loader.cpp src/tra
 
 add_executable(test_runner src/test_runner.cpp)
 target_link_libraries(test_runner sse2_core_lib kernel32 user32)
+
+# Force the use of the Legacy CRT (msvcrt.lib) by setting the runtime library property
+# This is often more reliable than just passing flags if the generator supports it.
+set_target_properties(sse2_wrapper PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded")
+set_target_properties(sse2_core_lib PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded")
 
 # Add any necessary system libraries for Windows
 if(WIN32)
